@@ -7,6 +7,9 @@ import { toast } from "sonner";
 
 export const LandingView = ({ onAnalyze }) => {
   const [documentText, setDocumentText] = useState("");
+  const [uploadedFile, setUploadedFile] = useState(null);
+  const [isExtracting, setIsExtracting] = useState(false);
+  const fileInputRef = useRef(null);
 
   const handleSample = (sampleType) => {
     const samples = {
