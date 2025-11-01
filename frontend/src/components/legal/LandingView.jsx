@@ -118,6 +118,128 @@ IN WITNESS WHEREOF, the parties have executed this Agreement as of the date firs
     setDocumentText(samples[sampleType]);
   };
 
+  const handleFileUpload = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const fileType = file.name.split('.').pop().toLowerCase();
+    const supportedTypes = ['pdf', 'docx', 'txt'];
+
+    if (!supportedTypes.includes(fileType)) {
+      toast.error('Unsupported file type', {
+        description: 'Please upload a PDF, DOCX, or TXT file.'
+      });
+      return;
+    }
+
+    setUploadedFile(file);
+    setIsExtracting(true);
+    toast.info('Extracting text from document...', {
+      description: `Processing ${file.name}`
+    });
+
+    try {
+      let extractedText = '';
+
+      if (fileType === 'txt') {
+        extractedText = await extractTextFromTxt(file);
+      } else if (fileType === 'pdf') {
+        extractedText = await extractTextFromPdf(file);
+      } else if (fileType === 'docx') {
+        extractedText = await extractTextFromDocx(file);
+      }
+
+      if (extractedText.trim()) {
+        setDocumentText(extractedText);
+        toast.success('Document uploaded successfully!', {
+          description: `Extracted ${extractedText.length} characters`
+        });
+      } else {
+        toast.error('No text found in document', {
+          description: 'The document appears to be empty or unreadable.'
+        });
+        setUploadedFile(null);
+      }
+    } catch (error) {
+      console.error('Error extracting text:', error);
+      toast.error('Failed to extract text', {
+        description: error.message || 'Could not read the document. Please try another file.'
+      });
+      setUploadedFile(null);
+    } finally {
+      setIsExtracting(false);
+    }
+  };
+
+  const extractTextFromTxt = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target.result);
+      reader.onerror = (e) => reject(new Error('Failed to read text file'));
+      reader.readAsText(file);
+    });
+  };
+
+  const extractTextFromPdf = async (file) => {
+    try {
+      const pdfjsLib = await import('pdfjs-dist/legacy/build/pdf.mjs');
+      
+      // Set worker
+      pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      
+      let fullText = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const textContent = await page.getTextContent();
+        const pageText = textContent.items.map(item => item.str).join(' ');
+        fullText += pageText + '\n\n';
+      }
+      
+      return fullText;
+    } catch (error) {
+      throw new Error('Failed to extract text from PDF: ' + error.message);
+    }
+  };
+
+  const extractTextFromDocx = async (file) => {
+    try {
+      const mammoth = await import('mammoth');
+      const arrayBuffer = await file.arrayBuffer();
+      const result = await mammoth.extractRawText({ arrayBuffer });
+      return result.value;
+    } catch (error) {
+      throw new Error('Failed to extract text from DOCX: ' + error.message);
+    }
+  };
+
+  const handleRemoveFile = () => {
+    setUploadedFile(null);
+    setDocumentText('');
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const file = e.dataTransfer.files[0];
+    if (file) {
+      // Create a fake event object to reuse handleFileUpload
+      handleFileUpload({ target: { files: [file] } });
+    }
+  };
+
+
   const handleAnalyze = () => {
     if (documentText.trim()) {
       onAnalyze(documentText);
