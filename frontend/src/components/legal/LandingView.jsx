@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
-import { FileText, Zap, Shield, ArrowRight } from "lucide-react";
+import { FileText, Zap, Shield, ArrowRight, Upload, File, X } from "lucide-react";
+import { toast } from "sonner";
 
 export const LandingView = ({ onAnalyze }) => {
   const [documentText, setDocumentText] = useState("");
