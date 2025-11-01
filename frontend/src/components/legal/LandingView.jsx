@@ -340,20 +340,66 @@ IN WITNESS WHEREOF, the parties have executed this Agreement as of the date firs
                 </Button>
               </div>
 
-              {/* Text Area */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">
-                  Paste your legal document below:
-                </label>
-                <Textarea
-                  placeholder="Paste your contract, agreement, judgment, or any legal document here...\n\nThe AI will analyze the structure, extract key information, and provide a comprehensive summary with risk highlights."
-                  value={documentText}
-                  onChange={(e) => setDocumentText(e.target.value)}
-                  className="min-h-[300px] font-mono text-sm resize-y"
-                />
-                <p className="text-xs text-muted-foreground">
-                  {documentText.length} characters • Supports contracts, NDAs, employment agreements, and more
-                </p>
+              {/* Upload or Paste Section */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-medium text-foreground">
+                    Upload or paste your legal document:
+                  </label>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".pdf,.docx,.txt"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isExtracting}
+                    className="hover:bg-accent hover:text-accent-foreground transition-colors"
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    {isExtracting ? 'Extracting...' : 'Upload File'}
+                  </Button>
+                </div>
+
+                {/* Uploaded File Badge */}
+                {uploadedFile && (
+                  <div className="flex items-center gap-2 p-3 rounded-lg bg-accent/10 border border-accent/30">
+                    <File className="w-4 h-4 text-accent flex-shrink-0" />
+                    <span className="text-sm text-foreground flex-1 truncate">
+                      {uploadedFile.name}
+                    </span>
+                    <button
+                      onClick={handleRemoveFile}
+                      className="p-1 hover:bg-accent/20 rounded transition-colors"
+                    >
+                      <X className="w-4 h-4 text-muted-foreground hover:text-foreground" />
+                    </button>
+                  </div>
+                )}
+
+                {/* Drag & Drop Zone / Textarea */}
+                <div
+                  onDragOver={handleDragOver}
+                  onDrop={handleDrop}
+                  className="relative"
+                >
+                  <Textarea
+                    placeholder="Paste your contract, agreement, judgment, or any legal document here...\n\nOr drag and drop a PDF, DOCX, or TXT file.\n\nThe AI will analyze the structure, extract key information, and provide a comprehensive summary with risk highlights."
+                    value={documentText}
+                    onChange={(e) => setDocumentText(e.target.value)}
+                    disabled={isExtracting}
+                    className="min-h-[300px] font-mono text-sm resize-y"
+                  />
+                </div>
+                
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span>{documentText.length} characters</span>
+                  <span>Supports PDF, DOCX, TXT • Contracts, NDAs, Agreements</span>
+                </div>
               </div>
 
               {/* Analyze Button */}
