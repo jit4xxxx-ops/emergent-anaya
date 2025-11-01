@@ -182,24 +182,37 @@ IN WITNESS WHEREOF, the parties have executed this Agreement as of the date firs
 
   const extractTextFromPdf = async (file) => {
     try {
-      const pdfjsLib = await import('pdfjs-dist/legacy/build/pdf.mjs');
+      // Import pdfjs-dist
+      const pdfjsLib = await import('pdfjs-dist');
       
-      // Set worker
-      pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+      // Set worker source - use the correct path for pdfjs-dist
+      pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js`;
 
+      // Read file as array buffer
       const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      
+      // Load the PDF document
+      const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+      const pdf = await loadingTask.promise;
       
       let fullText = '';
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
+      
+      // Extract text from each page
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
         const textContent = await page.getTextContent();
-        const pageText = textContent.items.map(item => item.str).join(' ');
+        
+        // Combine all text items
+        const pageText = textContent.items
+          .map(item => item.str)
+          .join(' ');
+        
         fullText += pageText + '\n\n';
       }
       
-      return fullText;
+      return fullText.trim();
     } catch (error) {
+      console.error('PDF extraction error:', error);
       throw new Error('Failed to extract text from PDF: ' + error.message);
     }
   };
