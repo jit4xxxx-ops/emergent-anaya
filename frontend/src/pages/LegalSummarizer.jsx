@@ -29,13 +29,13 @@ export const LegalSummarizer = () => {
   const analyzeDocument = (text) => {
     const lowerText = text.toLowerCase();
     
-    // Detect document type
-    if (lowerText.includes("nda") || lowerText.includes("non-disclosure") || lowerText.includes("confidential")) {
-      return getNDASummary();
+    // Detect document type - check specific types first before generic keywords
+    if (lowerText.includes("employment") || lowerText.includes("employee") || lowerText.includes("employer")) {
+      return getEmploymentSummary();
     } else if (lowerText.includes("saas") || lowerText.includes("subscription") || lowerText.includes("software service")) {
       return getSaaSSummary();
-    } else if (lowerText.includes("employment") || lowerText.includes("employee") || lowerText.includes("employer")) {
-      return getEmploymentSummary();
+    } else if (lowerText.includes("nda") || lowerText.includes("non-disclosure") || lowerText.includes("confidential")) {
+      return getNDASummary();
     } else {
       // Default to generic contract
       return getGenericSummary();
